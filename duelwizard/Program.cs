@@ -1,88 +1,119 @@
-﻿using System;
+﻿Wizard wizardA = new Wizard("lele", 50);
+Wizard wizardB = new Wizard("gurami", 50);
 
-class Wizard
+Console.WriteLine("Permainan di mulai...\n");
+Console.WriteLine("Statistik Awal");
+wizardA.showstats();
+wizardB.showstats();
+
+string pilihan;
+
+while (true)
 {
-    // Field
-    public string Name;
-    public int Energy;
-    public int Damage;
+    Console.Clear();
 
-    // Constructor
+    Console.WriteLine($"1. {wizardA.Name} menyerang {wizardB.Name}");
+    Console.WriteLine($"2. {wizardB.Name} menyerang {wizardA.Name}");
+    Console.WriteLine($"3. {wizardA.Name} melakukan heal");
+    Console.WriteLine($"4. {wizardB.Name} melakukan heal");
+
+    Console.Write("\npilihanmu (1/2/3/4): ");
+    pilihan = Console.ReadLine();
+
+    if (pilihan == "1") wizardA.Attack(wizardB);
+    else if (pilihan == "2") wizardB.Attack(wizardA);
+    else if (pilihan == "3") wizardA.heal();
+    else if (pilihan == "4") wizardB.heal();
+    else Console.WriteLine("Pilihanmu tidak valid");
+
+    if (wizardA.energy <= 0 || wizardB.energy <= 0)
+    {
+        Console.WriteLine("Permainan berakhir.....");
+        if (wizardA.energy > wizardB.energy)
+        {
+            Console.WriteLine($"{wizardA.Name} victory!");
+            Console.WriteLine($"{wizardB.Name} berhasil dikalahkan");
+        }
+        else
+        {
+            Console.WriteLine($"{wizardB.Name} victory!");
+            Console.WriteLine($"{wizardB.Name} berhasil dikalahkan");
+        }
+        break;
+    }
+
+    Console.ReadLine();
+}
+
+wizardA.Attack(wizardB);
+wizardA.Attack(wizardB);
+wizardA.Attack(wizardB);
+wizardB.heal();
+
+Console.WriteLine("Permainan selesai...");
+Console.WriteLine("Statistik akhir");
+wizardA.showstats();
+wizardB.showstats();
+
+if (wizardA.energy > wizardB.energy)
+{
+    Console.WriteLine("Victory,lele pemenangnya");
+}
+else
+{
+    return;
+}
+public class Wizard
+{
+    //field
+    public string Name;
+    public int energy;
+    public int damage;
+
+    //constructor
     public Wizard(string name, int damage)
     {
         Name = name;
-        Energy = 100;
-        Damage = damage;
+        energy = 100;
+        this.damage = damage;
     }
 
-    // Method Attack
-    public void Attack(Wizard lawan)
+    //method
+    public void showstats()
     {
-        lawan.Energy -= Damage;
+        Console.WriteLine($"Name: {Name}");
+        Console.WriteLine($"Energy: {energy}\n");
+    }
 
-        if (lawan.Energy < 0)
+    public void Attack(Wizard enemyobj)
+    {
+        enemyobj.energy -= damage;
+        Console.WriteLine($" {Name} menyerang {enemyobj.Name}");
+        Console.WriteLine($"Sisa energi {enemyobj.Name}: {energy}");
+    }
+
+
+    public void heal()
+    {
+        if (energy >= 100)
         {
-            lawan.Energy = 0;
+            Console.WriteLine("Gagal melakukan heal.Energi sudah mencapai maksimum");
+        }
+        else
+        {
+            if (energy > 95)
+            {
+                energy = 100;
+            }
+            else
+            {
+                energy += 5;
+            }
+            Console.WriteLine($"{Name} berhasil melakukan heal. Energi meningkat menjadi {energy}");
+
         }
 
-        Console.WriteLine($"{Name} menyerang {lawan.Name}!");
-        Console.WriteLine($"Energi {lawan.Name} sekarang: {lawan.Energy}");
-        Console.WriteLine();
     }
 
-    // Method Heal
-    public void Heal()
-    {
-        Energy += 5;
 
-        if (Energy > 100)
-        {
-            Energy = 100;
-        }
-
-        Console.WriteLine($"{Name} melakukan heal. Energi sekarang: {Energy}");
-    }
-
-    // Method ShowStats
-    public void ShowStats()
-    {
-        Console.WriteLine($"Nama   : {Name}");
-        Console.WriteLine($"Energi : {Energy}");
-        Console.WriteLine($"Damage : {Damage}");
-        Console.WriteLine();
-    }
-}
-
-class Program
-{
-    static void Main(string[] args)
-    {
-        // Membuat 2 object Wizard
-        Wizard wizard1 = new Wizard("Gandalf", 20);
-        Wizard wizard2 = new Wizard("Merlin", 15);
-
-        // Menampilkan statistik awal
-        Console.WriteLine("=== Statistik Awal ===");
-        wizard1.ShowStats();
-        wizard2.ShowStats();
-
-        // Skenario battle
-        wizard1.Attack(wizard2);
-        wizard2.Attack(wizard1);
-        wizard1.Attack(wizard2);
-
-        // Statistik setelah battle
-        Console.WriteLine("=== Statistik Setelah Battle ===");
-        wizard1.ShowStats();
-        wizard2.ShowStats();
-
-        // Heal
-        Console.WriteLine("=== Heal ===");
-        wizard2.Heal();
-
-        // Statistik akhir
-        Console.WriteLine("=== Statistik Akhir ===");
-        wizard1.ShowStats();
-        wizard2.ShowStats();
-    }
 }
